@@ -59,19 +59,17 @@
     repoUrl = `https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(slug)}`;
     document.querySelectorAll('[data-repo-link]').forEach((a) => { a.href = repoUrl; });
     document.querySelectorAll('[data-build-link]').forEach((a) => { a.href = `${repoUrl}/blob/main/docs/BUILDING.md`; });
-    document.querySelectorAll('.repo-git-url').forEach((el) => { el.textContent = `${repoUrl}.git`; });
-  } else {
-    // Avoid misleading clone URLs when viewing an unpublished website locally.
-    document.querySelectorAll('.repo-git-url').forEach((el) => { el.textContent = '<YOUR_REPOSITORY_URL>'; });
   }
+
+  // Keep a working canonical clone URL for local previews.
+  const gitUrl = repoUrl ? repoUrl + '.git' : 'https://github.com/gvrx404/Pulse-Diagnostics.git';
+  document.querySelectorAll('.repo-git-url').forEach((el) => { el.textContent = gitUrl; });
 
   const copy = document.getElementById('copy-build');
   if (copy) copy.addEventListener('click', async () => {
-    const commands = [
-      `git clone ${repoUrl ? repoUrl + '.git' : '<YOUR_REPOSITORY_URL>'}`,
-      'cd PulseDiagnostics',
-      'build_release.bat'
-    ].join('\n');
+    const commands = [...document.querySelectorAll('[data-build-command]')]
+      .map((line) => line.textContent.trim())
+      .join('\n');
     try {
       await navigator.clipboard.writeText(commands);
       const label = copy.querySelector('span');
